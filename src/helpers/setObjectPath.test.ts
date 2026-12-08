@@ -51,4 +51,26 @@ describe("setObjectPath", () => {
       },
     });
   });
+
+  test.each([
+    "__proto__.polluted",
+    "constructor.prototype.polluted",
+    "a.__proto__.polluted",
+    "__proto__",
+  ])("refuses the unsafe path %s and leaves Object.prototype clean", (path) => {
+    const obj: Record<string, any> = { a: {} };
+    expect(() => setObjectPath(obj, path, { polluted: true })).toThrow(
+      `setObjectPath: unsafe path "${path}"`
+    );
+    expect(({} as Record<string, any>).polluted).toBeUndefined();
+    expect(Object.getPrototypeOf(obj)).toBe(Object.prototype);
+  });
+
+  test("does not write into an object inherited from a prototype", () => {
+    const shared = { settings: { theme: "light" } };
+    const obj = Object.create(shared);
+    setObjectPath(obj, "settings.theme", "dark");
+    expect(shared.settings.theme).toBe("light");
+    expect(obj.settings).toEqual({ theme: "dark" });
+  });
 });

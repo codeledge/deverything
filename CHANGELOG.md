@@ -1,5 +1,11 @@
 # deverything
 
+## 6.1.1
+
+### Patch Changes
+
+- e60f2c7: `setObjectPath` no longer allows prototype pollution. A path such as `"__proto__.polluted"` used to write onto `Object.prototype`, adding the property to every object in the process; a path with a `__proto__`, `constructor` or `prototype` segment now throws. It also no longer writes into an object inherited from a prototype: it creates an own object instead.
+
 ## 6.1.0
 
 ### Minor Changes
